@@ -2,65 +2,88 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lista de compras</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e7d4f">
+<title>Minha lista</title>
 <style>
-:root{--bg:#f3f6f1;--card:#fff;--tx:#1d2a22;--mut:#6b7a70;--ac:#2f7d4f;--acb:#e1f0e6;--bd:#d9e2db;--er:#b3382c}
-@media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b261f;--tx:#e8f0ea;--mut:#8fa196;--ac:#5fc383;--acb:#243a2c;--bd:#2c3b31;--er:#ff8a7a}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:560px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:24px;margin:8px 0 16px}h2{font-size:15px;margin:22px 0 8px;color:var(--mut);font-weight:600}
-input,select,button{font:inherit;color:inherit}
-input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);margin-bottom:10px}
-button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;background:var(--ac);color:#fff;font-weight:600}
-button.sec{background:var(--acb);color:var(--ac)}button.lnk{background:none;color:var(--mut);padding:6px 0;font-weight:500}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.row{display:flex;gap:8px}.row>*{flex:1}.row>button{flex:0 0 auto}
-.grp{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);margin-bottom:8px;padding:16px}
-.grp small{color:var(--mut);font-weight:400}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.chips button{padding:8px 12px;font-size:14px}
-.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:6px}
-.item input{width:22px;height:22px;margin:0;accent-color:var(--ac)}
-.item span{flex:1}.item.done span{text-decoration:line-through;color:var(--mut)}
-.item button{background:none;color:var(--mut);padding:4px 8px}
-.err{color:var(--er);min-height:20px;font-size:14px}.empty{color:var(--mut);padding:12px 0}
-.code{background:var(--acb);color:var(--ac);padding:2px 8px;border-radius:6px;font-weight:700;letter-spacing:1px}
+:root{--bg:#f2f2f2;--card:#fff;--tx:#212121;--mut:#757575;--pri:#2e7d4f;--band:#e0e0e0;--cart:#bcd8c2;--foot:#9fcfae;--fab:#2f6fd6;--bd:#e4e4e4;--er:#c0392b;--ft:#10301c}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--card:#1e1e1e;--tx:#ececec;--mut:#9a9a9a;--pri:#2e7d4f;--band:#2a2a2a;--cart:#2c4a36;--foot:#2c5a3c;--fab:#3d7be0;--bd:#2c2c2c;--er:#ff8a7a;--ft:#e6f5ea}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 8px 10px;min-height:56px}
+.bar .ttl{flex:1;min-width:0}.bar b{display:block;font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar small{opacity:.85;font-size:12px}
+.ib{background:none;border:0;color:#fff;font-size:26px;width:44px;height:44px;border-radius:50%;cursor:pointer;line-height:1}
+.ib:active{background:rgba(255,255,255,.18)}
+.menu{position:fixed;right:8px;top:calc(56px + env(safe-area-inset-top));z-index:9;background:var(--card);border-radius:8px;box-shadow:0 4px 18px rgba(0,0,0,.3);min-width:230px;overflow:hidden}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 16px;cursor:pointer;border-bottom:1px solid var(--bd)}
+.menu button:last-child{border:0}
+.wrap{max-width:600px;margin:0 auto;padding-bottom:170px}
+.band{background:var(--band);color:var(--mut);padding:12px 16px;font-size:14px;font-weight:500}
+.band.cart{background:var(--cart);color:var(--tx)}
+.it{display:flex;align-items:center;gap:14px;background:var(--card);padding:10px 16px;border-bottom:1px solid var(--bd);cursor:pointer}
+.ic{width:46px;height:46px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:24px;flex:none}
+.tx{flex:1;min-width:0}.tx b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.tx small{color:var(--mut);font-size:13px}
+.it input{width:26px;height:26px;accent-color:var(--pri);flex:none}
+.it.done .tx b{text-decoration:line-through;color:var(--mut)}
+.empty{color:var(--mut);padding:40px 24px;text-align:center}
+.fab{position:fixed;right:20px;bottom:calc(88px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--fab);color:#fff;font-size:32px;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer;z-index:6}
+.tot{position:fixed;left:0;right:0;bottom:0;background:var(--foot);color:var(--ft);display:flex;justify-content:space-around;padding:12px 8px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.tot div{display:flex;align-items:center;gap:10px}.tot span{font-size:26px}.tot small{display:block;font-size:12px}.tot b{font-size:19px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:600px;border-radius:18px 18px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 14px}
+.f{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);margin-bottom:10px}
+.g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+label{font-size:12px;color:var(--mut);display:block;margin:0 0 2px}
+.btn{border:0;border-radius:10px;padding:13px 16px;background:var(--pri);color:#fff;font-weight:600;cursor:pointer;width:100%}
+.btn.sec{background:var(--bg);color:var(--pri);border:1px solid var(--bd)}.btn.del{background:none;color:var(--er)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.pad{padding:16px}.err{color:var(--er);min-height:20px;font-size:14px;margin:4px 0}
+.grp{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-bottom:1px solid var(--bd);padding:16px;cursor:pointer}
+.grp small{color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.chips button{flex:none;width:auto;padding:8px 14px}
 </style>
 </head>
 <body>
-<main id="app">Carregando…</main>
+<div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-// 1) Cole aqui os dados do seu projeto Supabase (Project Settings > API)
 const SUPABASE_URL = 'https://aykhoqlrdebuxrwlhbof.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5a2hvcWxyZGVidXhyd2xoYm9mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5Njc0MTgsImV4cCI6MjExMjU0MzQxOH0.SIgff4yr29z5a9UIf67cMjJ2nJAtlL8VOGMOO4TAb9k';
-
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const app = document.getElementById('app');
 const CATS = ['Mercado', 'Limpeza', 'Outros'];
+const EMO = { Mercado: '🛒', Limpeza: '🧽', Outros: '📦' };
+const UNITS = ['un', 'kg', 'g', 'L', 'pct', 'cx'];
 let user = null, group = null, items = [], channel = null, err = '';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => 'R$ ' + Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+const parse = v => { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) || n < 0 ? 0 : n; };
+const bar = (left, title, sub, right) => `<header class="bar">${left || ''}<div class="ttl"><b>${esc(title)}</b>${sub ? `<small>${sub}</small>` : ''}</div>${right || ''}</header>`;
 
 async function start() {
   const { data } = await sb.auth.getSession();
   user = data.session?.user || null;
-  sb.auth.onAuthStateChange((_e, s) => { const u = s?.user || null; if ((u?.id) !== (user?.id)) { user = u; group = null; route(); } });
+  sb.auth.onAuthStateChange((_e, s) => { const u = s?.user || null; if (u?.id !== user?.id) { user = u; group = null; route(); } });
   route();
 }
 function route() { err = ''; user ? (group ? showList() : showGroups()) : showAuth(); }
 
 function showAuth() {
-  app.innerHTML = `<h1>Lista de compras</h1>
-  <input id="em" type="email" placeholder="E-mail" autocomplete="email">
-  <input id="pw" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password">
-  <div class="err" id="err">${esc(err)}</div>
-  <div class="row"><button id="in">Entrar</button><button class="sec" id="up">Criar conta</button></div>`;
+  app.innerHTML = bar('', 'Minha lista', 'Entre para ver suas listas') + `<div class="pad wrap">
+  <input class="f" id="em" type="email" placeholder="E-mail" autocomplete="email">
+  <input class="f" id="pw" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password">
+  <div class="err" id="err"></div>
+  <div class="row"><button class="btn" id="in">Entrar</button><button class="btn sec" id="up">Criar conta</button></div></div>`;
   const go = async fn => {
     const r = await fn({ email: $('em').value.trim(), password: $('pw').value });
-    if (r.error) { $('err').textContent = r.error.message; }
-    else if (!r.data.session) { $('err').textContent = 'Conta criada. Confirme pelo e-mail e entre.'; }
+    if (r.error) $('err').textContent = r.error.message;
+    else if (!r.data.session) $('err').textContent = 'Conta criada. Confirme pelo e-mail e entre.';
   };
   $('in').onclick = () => go(sb.auth.signInWithPassword.bind(sb.auth));
   $('up').onclick = () => go(sb.auth.signUp.bind(sb.auth));
@@ -69,16 +92,15 @@ function showAuth() {
 async function showGroups() {
   const { data, error } = await sb.from('groups').select('*').order('name');
   const gs = data || [];
-  app.innerHTML = `<h1>Seus grupos</h1>
-  ${error ? `<div class="err">${esc(error.message)}</div>` : ''}
-  ${gs.length ? gs.map((g, i) => `<button class="grp" data-i="${i}"><span>${esc(g.name)}</span><small>código ${esc(g.code)}</small></button>`).join('') : '<div class="empty">Você ainda não está em nenhum grupo.</div>'}
-  <h2>Criar grupo</h2>
-  <div class="chips"><button class="sec" data-n="Mãe">Mãe</button><button class="sec" data-n="Família Sampaio">Família Sampaio</button></div>
-  <div class="row"><input id="gn" placeholder="Nome do grupo"><button id="mk">Criar</button></div>
-  <h2>Entrar com código de convite</h2>
-  <div class="row"><input id="gc" placeholder="Código"><button class="sec" id="jn">Entrar</button></div>
-  <div class="err" id="err">${esc(err)}</div>
-  <button class="lnk" id="out">Sair da conta</button>`;
+  app.innerHTML = bar('', 'Meus grupos', '', '<button class="ib" id="out" title="Sair" aria-label="Sair">⎋</button>') + `<div class="wrap">
+  ${error ? `<div class="pad err">${esc(error.message)}</div>` : ''}
+  ${gs.length ? gs.map((g, i) => `<button class="grp" data-i="${i}"><b>${esc(g.name)}</b><small>código ${esc(g.code)}</small></button>`).join('') : '<div class="empty">Você ainda não está em nenhum grupo.</div>'}
+  <div class="band">Criar grupo</div><div class="pad">
+  <div class="chips"><button class="btn sec" data-n="Mãe">Mãe</button><button class="btn sec" data-n="Família Sampaio">Família Sampaio</button></div>
+  <div class="row"><input class="f" id="gn" placeholder="Nome do grupo"><button class="btn" id="mk" style="flex:0 0 auto;width:auto">Criar</button></div></div>
+  <div class="band">Entrar com código de convite</div><div class="pad">
+  <div class="row"><input class="f" id="gc" placeholder="Código"><button class="btn sec" id="jn" style="flex:0 0 auto;width:auto">Entrar</button></div>
+  <div class="err" id="err"></div></div></div>`;
   app.querySelectorAll('.grp').forEach(b => b.onclick = () => { group = gs[b.dataset.i]; showList(); });
   app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => $('gn').value = b.dataset.n);
   const open = async (p, msg) => { const r = await p; if (r.error) { $('err').textContent = msg || r.error.message; return; } group = r.data; showList(); };
@@ -90,28 +112,32 @@ async function showGroups() {
 async function loadItems() {
   const { data } = await sb.from('items').select('*').eq('group_id', group.id).order('created_at');
   items = data || [];
-  drawItems();
+  draw();
 }
 
+function leave() { if (channel) sb.removeChannel(channel); channel = null; group = null; showGroups(); }
+
 function showList() {
-  app.innerHTML = `<button class="lnk" id="bk">‹ Grupos</button>
-  <h1>${esc(group.name)}</h1>
-  <div>Código de convite: <span class="code">${esc(group.code)}</span></div>
-  <h2>Adicionar item</h2>
-  <div class="row"><input id="nm" placeholder="Ex.: arroz, detergente"><button id="ad">Adicionar</button></div>
-  <select id="ct">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
-  <div id="list"></div>
-  <button class="lnk" id="cl">Apagar itens comprados</button>`;
-  $('bk').onclick = () => { if (channel) sb.removeChannel(channel); channel = null; group = null; showGroups(); };
-  const add = async () => {
-    const name = $('nm').value.trim(); if (!name) return;
-    $('nm').value = '';
-    await sb.from('items').insert({ group_id: group.id, name, category: $('ct').value });
-    loadItems();
-  };
-  $('ad').onclick = add;
-  $('nm').onkeydown = e => { if (e.key === 'Enter') add(); };
-  $('cl').onclick = async () => { await sb.from('items').delete().eq('group_id', group.id).eq('done', true); loadItems(); };
+  app.innerHTML = bar('<button class="ib" id="bk" aria-label="Grupos">‹</button>', group.name, 'Código de convite: ' + esc(group.code), '<button class="ib" id="mn" aria-label="Menu">⋮</button>') + `
+  <div class="menu" id="menu" hidden>
+    <button id="m1">Copiar código de convite</button>
+    <button id="m2">Apagar itens do carrinho</button>
+    <button id="m3">Trocar de grupo</button>
+    <button id="m4">Sair da conta</button>
+  </div>
+  <div class="wrap" id="list"></div>
+  <button class="fab" id="fab" aria-label="Adicionar item">+</button>
+  <footer class="tot">
+    <div><span>🧮</span><p style="margin:0"><small id="tn">Total (0)</small><b id="tv">R$ 0,00</b></p></div>
+    <div><span>🛒</span><p style="margin:0"><small id="cn">Carrinho (0)</small><b id="cv">R$ 0,00</b></p></div>
+  </footer><div class="ov" id="ov" hidden></div>`;
+  const menu = $('menu');
+  $('bk').onclick = leave; $('m3').onclick = leave; $('m4').onclick = () => sb.auth.signOut();
+  $('mn').onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+  document.onclick = () => { if (menu) menu.hidden = true; };
+  $('m1').onclick = () => { navigator.clipboard?.writeText(group.code); };
+  $('m2').onclick = async () => { await sb.from('items').delete().eq('group_id', group.id).eq('done', true); loadItems(); };
+  $('fab').onclick = () => sheet(null);
   if (channel) sb.removeChannel(channel);
   channel = sb.channel('items-' + group.id)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: 'group_id=eq.' + group.id }, loadItems)
@@ -119,21 +145,49 @@ function showList() {
   loadItems();
 }
 
-function drawItems() {
+function draw() {
   const el = $('list'); if (!el) return;
-  if (!items.length) { el.innerHTML = '<div class="empty">Nenhum item. Adicione o primeiro acima.</div>'; return; }
-  el.innerHTML = CATS.map(c => {
-    const l = items.filter(i => i.category === c).sort((a, b) => a.done - b.done);
-    return l.length ? `<h2>${c}</h2>` + l.map(i => `<div class="item ${i.done ? 'done' : ''}">
-      <input type="checkbox" data-id="${i.id}" ${i.done ? 'checked' : ''} aria-label="Comprado">
-      <span>${esc(i.name)}</span><button data-del="${i.id}" aria-label="Remover">✕</button></div>`).join('') : '';
-  }).join('');
-  el.querySelectorAll('[data-id]').forEach(c => c.onchange = async () => {
-    await sb.from('items').update({ done: c.checked }).eq('id', c.dataset.id); loadItems();
+  const row = i => `<div class="it ${i.done ? 'done' : ''}" data-e="${i.id}"><div class="ic">${EMO[i.category] || '📦'}</div>
+    <div class="tx"><b>${esc(i.name)}</b><small>${num(i.qty)} ${esc(i.unit)} · ${fmt(i.price)}</small></div>
+    <input type="checkbox" data-id="${i.id}" ${i.done ? 'checked' : ''} aria-label="No carrinho"></div>`;
+  const cats = [...new Set([...CATS, ...items.map(i => i.category)])];
+  let html = '';
+  cats.forEach(c => { const l = items.filter(i => i.category === c && !i.done); if (l.length) html += `<div class="band">${esc(c)}</div>` + l.map(row).join(''); });
+  const cart = items.filter(i => i.done);
+  if (cart.length) html += `<div class="band cart">Carrinho</div>` + cart.map(row).join('');
+  el.innerHTML = html || '<div class="empty">Nenhum item ainda.<br>Toque no + para adicionar.</div>';
+  const sum = l => l.reduce((s, i) => s + Number(i.qty) * Number(i.price), 0);
+  $('tn').textContent = `Total (${items.length})`; $('tv').textContent = fmt(sum(items));
+  $('cn').textContent = `Carrinho (${cart.length})`; $('cv').textContent = fmt(sum(cart));
+  el.querySelectorAll('.it').forEach(r => r.onclick = async e => {
+    const id = r.dataset.e;
+    if (e.target.matches('input')) { await sb.from('items').update({ done: e.target.checked }).eq('id', id); loadItems(); }
+    else sheet(items.find(i => i.id === id));
   });
-  el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-    await sb.from('items').delete().eq('id', b.dataset.del); loadItems();
-  });
+}
+
+function sheet(it) {
+  const ov = $('ov'); ov.hidden = false;
+  ov.innerHTML = `<div class="sheet"><h3>${it ? 'Editar item' : 'Novo item'}</h3>
+  <input class="f" id="nm" placeholder="Ex.: arroz, detergente" value="${it ? esc(it.name) : ''}">
+  <select class="f" id="ct">${CATS.map(c => `<option ${it && it.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+  <div class="g"><div><label>Quantidade</label><input class="f" id="qt" inputmode="decimal" value="${it ? num(it.qty) : '1'}"></div>
+  <div><label>Unidade</label><select class="f" id="un">${UNITS.map(u => `<option ${it && it.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
+  <div><label>Preço (R$)</label><input class="f" id="pr" inputmode="decimal" placeholder="0,00" value="${it && it.price ? String(it.price).replace('.', ',') : ''}"></div></div>
+  <div class="err" id="serr"></div>
+  <div class="row"><button class="btn sec" id="cx">Cancelar</button><button class="btn" id="sv">Salvar</button></div>
+  ${it ? '<button class="btn del" id="dl">Excluir item</button>' : ''}</div>`;
+  ov.onclick = e => { if (e.target === ov) ov.hidden = true; };
+  $('cx').onclick = () => ov.hidden = true;
+  if (!it) $('nm').focus();
+  $('sv').onclick = async () => {
+    const name = $('nm').value.trim(); if (!name) { $('serr').textContent = 'Digite o nome do item.'; return; }
+    const d = { name, category: $('ct').value, qty: parse($('qt').value) || 1, unit: $('un').value, price: parse($('pr').value) };
+    const r = it ? await sb.from('items').update(d).eq('id', it.id) : await sb.from('items').insert({ ...d, group_id: group.id });
+    if (r.error) { $('serr').textContent = r.error.message; return; }
+    ov.hidden = true; loadItems();
+  };
+  if (it) $('dl').onclick = async () => { await sb.from('items').delete().eq('id', it.id); ov.hidden = true; loadItems(); };
 }
 start();
 </script>
