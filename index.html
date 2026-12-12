@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de compras</title>
+<style>
+:root{--bg:#f3f6f1;--card:#fff;--tx:#1d2a22;--mut:#6b7a70;--ac:#2f7d4f;--acb:#e1f0e6;--bd:#d9e2db;--er:#b3382c}
+@media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b261f;--tx:#e8f0ea;--mut:#8fa196;--ac:#5fc383;--acb:#243a2c;--bd:#2c3b31;--er:#ff8a7a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:8px 0 16px}h2{font-size:15px;margin:22px 0 8px;color:var(--mut);font-weight:600}
+input,select,button{font:inherit;color:inherit}
+input,select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);margin-bottom:10px}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;background:var(--ac);color:#fff;font-weight:600}
+button.sec{background:var(--acb);color:var(--ac)}button.lnk{background:none;color:var(--mut);padding:6px 0;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.row{display:flex;gap:8px}.row>*{flex:1}.row>button{flex:0 0 auto}
+.grp{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);margin-bottom:8px;padding:16px}
+.grp small{color:var(--mut);font-weight:400}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.chips button{padding:8px 12px;font-size:14px}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:6px}
+.item input{width:22px;height:22px;margin:0;accent-color:var(--ac)}
+.item span{flex:1}.item.done span{text-decoration:line-through;color:var(--mut)}
+.item button{background:none;color:var(--mut);padding:4px 8px}
+.err{color:var(--er);min-height:20px;font-size:14px}.empty{color:var(--mut);padding:12px 0}
+.code{background:var(--acb);color:var(--ac);padding:2px 8px;border-radius:6px;font-weight:700;letter-spacing:1px}
+</style>
+</head>
+<body>
+<main id="app">Carregando…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// 1) Cole aqui os dados do seu projeto Supabase (Project Settings > API)
+const SUPABASE_URL = 'https://aykhoqlrdebuxrwlhbof.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5a2hvcWxyZGVidXhyd2xoYm9mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5Njc0MTgsImV4cCI6MjExMjU0MzQxOH0.SIgff4yr29z5a9UIf67cMjJ2nJAtlL8VOGMOO4TAb9k';
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const app = document.getElementById('app');
+const CATS = ['Mercado', 'Limpeza', 'Outros'];
+let user = null, group = null, items = [], channel = null, err = '';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+
+async function start() {
+  const { data } = await sb.auth.getSession();
+  user = data.session?.user || null;
+  sb.auth.onAuthStateChange((_e, s) => { const u = s?.user || null; if ((u?.id) !== (user?.id)) { user = u; group = null; route(); } });
+  route();
+}
+function route() { err = ''; user ? (group ? showList() : showGroups()) : showAuth(); }
+
+function showAuth() {
+  app.innerHTML = `<h1>Lista de compras</h1>
+  <input id="em" type="email" placeholder="E-mail" autocomplete="email">
+  <input id="pw" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password">
+  <div class="err" id="err">${esc(err)}</div>
+  <div class="row"><button id="in">Entrar</button><button class="sec" id="up">Criar conta</button></div>`;
+  const go = async fn => {
+    const r = await fn({ email: $('em').value.trim(), password: $('pw').value });
+    if (r.error) { $('err').textContent = r.error.message; }
+    else if (!r.data.session) { $('err').textContent = 'Conta criada. Confirme pelo e-mail e entre.'; }
+  };
+  $('in').onclick = () => go(sb.auth.signInWithPassword.bind(sb.auth));
+  $('up').onclick = () => go(sb.auth.signUp.bind(sb.auth));
+}
+
+async function showGroups() {
+  const { data, error } = await sb.from('groups').select('*').order('name');
+  const gs = data || [];
+  app.innerHTML = `<h1>Seus grupos</h1>
+  ${error ? `<div class="err">${esc(error.message)}</div>` : ''}
+  ${gs.length ? gs.map((g, i) => `<button class="grp" data-i="${i}"><span>${esc(g.name)}</span><small>código ${esc(g.code)}</small></button>`).join('') : '<div class="empty">Você ainda não está em nenhum grupo.</div>'}
+  <h2>Criar grupo</h2>
+  <div class="chips"><button class="sec" data-n="Mãe">Mãe</button><button class="sec" data-n="Família Sampaio">Família Sampaio</button></div>
+  <div class="row"><input id="gn" placeholder="Nome do grupo"><button id="mk">Criar</button></div>
+  <h2>Entrar com código de convite</h2>
+  <div class="row"><input id="gc" placeholder="Código"><button class="sec" id="jn">Entrar</button></div>
+  <div class="err" id="err">${esc(err)}</div>
+  <button class="lnk" id="out">Sair da conta</button>`;
+  app.querySelectorAll('.grp').forEach(b => b.onclick = () => { group = gs[b.dataset.i]; showList(); });
+  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => $('gn').value = b.dataset.n);
+  const open = async (p, msg) => { const r = await p; if (r.error) { $('err').textContent = msg || r.error.message; return; } group = r.data; showList(); };
+  $('mk').onclick = () => { const n = $('gn').value.trim(); if (n) open(sb.rpc('create_group', { gname: n })); };
+  $('jn').onclick = () => { const c = $('gc').value.trim(); if (c) open(sb.rpc('join_group', { gcode: c }), 'Código inválido.'); };
+  $('out').onclick = () => sb.auth.signOut();
+}
+
+async function loadItems() {
+  const { data } = await sb.from('items').select('*').eq('group_id', group.id).order('created_at');
+  items = data || [];
+  drawItems();
+}
+
+function showList() {
+  app.innerHTML = `<button class="lnk" id="bk">‹ Grupos</button>
+  <h1>${esc(group.name)}</h1>
+  <div>Código de convite: <span class="code">${esc(group.code)}</span></div>
+  <h2>Adicionar item</h2>
+  <div class="row"><input id="nm" placeholder="Ex.: arroz, detergente"><button id="ad">Adicionar</button></div>
+  <select id="ct">${CATS.map(c => `<option>${c}</option>`).join('')}</select>
+  <div id="list"></div>
+  <button class="lnk" id="cl">Apagar itens comprados</button>`;
+  $('bk').onclick = () => { if (channel) sb.removeChannel(channel); channel = null; group = null; showGroups(); };
+  const add = async () => {
+    const name = $('nm').value.trim(); if (!name) return;
+    $('nm').value = '';
+    await sb.from('items').insert({ group_id: group.id, name, category: $('ct').value });
+    loadItems();
+  };
+  $('ad').onclick = add;
+  $('nm').onkeydown = e => { if (e.key === 'Enter') add(); };
+  $('cl').onclick = async () => { await sb.from('items').delete().eq('group_id', group.id).eq('done', true); loadItems(); };
+  if (channel) sb.removeChannel(channel);
+  channel = sb.channel('items-' + group.id)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: 'group_id=eq.' + group.id }, loadItems)
+    .subscribe();
+  loadItems();
+}
+
+function drawItems() {
+  const el = $('list'); if (!el) return;
+  if (!items.length) { el.innerHTML = '<div class="empty">Nenhum item. Adicione o primeiro acima.</div>'; return; }
+  el.innerHTML = CATS.map(c => {
+    const l = items.filter(i => i.category === c).sort((a, b) => a.done - b.done);
+    return l.length ? `<h2>${c}</h2>` + l.map(i => `<div class="item ${i.done ? 'done' : ''}">
+      <input type="checkbox" data-id="${i.id}" ${i.done ? 'checked' : ''} aria-label="Comprado">
+      <span>${esc(i.name)}</span><button data-del="${i.id}" aria-label="Remover">✕</button></div>`).join('') : '';
+  }).join('');
+  el.querySelectorAll('[data-id]').forEach(c => c.onchange = async () => {
+    await sb.from('items').update({ done: c.checked }).eq('id', c.dataset.id); loadItems();
+  });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    await sb.from('items').delete().eq('id', b.dataset.del); loadItems();
+  });
+}
+start();
+</script>
+</body>
+</html>
