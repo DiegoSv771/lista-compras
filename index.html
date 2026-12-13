@@ -81,6 +81,30 @@ label{font-size:12px;color:var(--mut);display:block;margin:0 0 2px}
 .step input{flex:1;min-width:0;border:0;background:none;text-align:center;outline:0;font-weight:600;height:100%}
 .sub{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:rgba(46,125,79,.12);margin-bottom:12px;color:var(--pri)}
 .sub b{font-size:18px}
+
+.sumblk{background:var(--pri);color:#fff;padding:2px 20px 24px;border-radius:0 0 24px 24px;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.stats{display:flex;gap:16px;max-width:600px;margin:0 auto}.stats>div{flex:1}
+.stats small{display:block;opacity:.8;font-size:11.5px;text-transform:uppercase;letter-spacing:.7px}
+.stats b{display:block;font-size:25px;margin:3px 0 1px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.stats i{font-style:normal;opacity:.8;font-size:13px}
+.prog{height:8px;background:rgba(255,255,255,.25);border-radius:6px;margin:18px auto 0;overflow:hidden;max-width:600px}
+.prog div{height:100%;background:#fff;border-radius:6px;width:0;transition:width .35s}
+#pt{margin:8px auto 0;font-size:13px;opacity:.92;max-width:600px}
+#list{padding:0 14px 120px}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:20px 4px 8px;font-size:12px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:var(--mut)}
+.sec em{font-style:normal;background:var(--band);padding:2px 9px;border-radius:10px;letter-spacing:0}
+.sec.cart{color:var(--pri)}
+.it{background:var(--card);border:1px solid var(--bd);border-radius:14px;margin:0 0 8px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.05);gap:12px}
+.ic{width:44px;height:44px;border-radius:12px}.ic svg{width:22px;height:22px}
+.tx b{font-weight:600;font-size:15.5px}.tx small{display:block;margin-top:2px}
+.pv{font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.it.done{opacity:.72}.it.done .pv{color:var(--mut)}
+.it input{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--mut);display:grid;place-content:center;background:none;margin:0;flex:none;cursor:pointer}
+.it input:checked{background:var(--pri);border-color:var(--pri)}
+.it input:checked::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.empty b{display:block;font-size:17px;margin-bottom:6px;color:var(--tx)}
+.fab{bottom:calc(24px + env(safe-area-inset-bottom))}
+.grp b{font-weight:600}
 </style>
 </head>
 <body>
@@ -166,27 +190,29 @@ async function showGroups() {
   const gs = data || [];
   app.innerHTML = bar('', 'Meus grupos', 'Usuário: ' + esc(uname()), '<button class="ib" id="out" title="Sair" aria-label="Sair">⎋</button>') + `<div class="wrap">
   ${error ? `<div class="pad err">${esc(error.message)}</div>` : ''}
-  ${gs.length ? gs.map((g, i) => `<button class="grp" data-i="${i}"><b>${esc(g.name)}</b><small>código ${esc(g.code)}</small></button>`).join('') : '<div class="empty">Você ainda não está em nenhum grupo.</div>'}
+  ${gs.length ? gs.map((g, i) => `<button class="grp" data-i="${i}"><b>${esc(g.name)}</b><small>${g.created_by === user.id ? 'Criado por você' : 'Membro'}</small></button>`).join('') : '<div class="empty">Você ainda não está em nenhum grupo.</div>'}
   <div class="band">Criar grupo</div><div class="pad">
   <div class="chips"><button class="btn sec" data-n="Mãe">Mãe</button><button class="btn sec" data-n="Família Sampaio">Família Sampaio</button></div>
-  <input class="f" id="gn" placeholder="Nome do grupo">
-  <input class="f" id="gk" placeholder="Código do grupo (opcional, ex.: mae2026)" autocapitalize="none" autocomplete="off">
-  <input class="f" id="gs" type="password" placeholder="Senha do grupo (opcional)" autocomplete="new-password">
-  <button class="btn" id="mk">Criar grupo</button><div class="err" id="err2"></div></div>
+  <div class="lb">Nome do grupo</div><div class="inp"><input id="gn" placeholder="Ex.: Mãe" autocomplete="off"></div>
+  <div class="lb">Senha do grupo</div><div class="inp"><input id="gs" type="password" placeholder="Mínimo 4 caracteres" autocomplete="new-password"></div>
+  <button class="btn big" id="mk">Criar grupo</button><div class="err" id="err2"></div></div>
   <div class="band">Entrar em um grupo</div><div class="pad">
-  <input class="f" id="gc" placeholder="Código do grupo" autocapitalize="none" autocomplete="off">
-  <input class="f" id="gj" type="password" placeholder="Senha do grupo (se tiver)" autocomplete="off">
-  <button class="btn sec" id="jn">Entrar no grupo</button><div class="err" id="err"></div></div></div>`;
+  <div class="lb">Nome do grupo</div><div class="inp"><input id="gc" placeholder="Nome exato do grupo" autocomplete="off"></div>
+  <div class="lb">Senha do grupo</div><div class="inp"><input id="gj" type="password" placeholder="Senha do grupo" autocomplete="off"></div>
+  <button class="btn big sec" id="jn">Entrar no grupo</button><div class="err" id="err"></div></div></div>`;
   app.querySelectorAll('.grp').forEach(b => b.onclick = () => { group = gs[b.dataset.i]; showList(); });
   app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => $('gn').value = b.dataset.n);
   const open = async (p, eid) => { const r = await p; if (r.error) { $(eid).textContent = r.error.message; return; } group = r.data; showList(); };
   $('mk').onclick = () => {
-    const n = $('gn').value.trim(); if (!n) { $('err2').textContent = 'Digite o nome do grupo.'; return; }
-    open(sb.rpc('create_group', { gname: n, gcode: $('gk').value.trim() || null, gpass: $('gs').value || null }), 'err2');
+    const n = $('gn').value.trim(), p = $('gs').value;
+    if (!n) { $('err2').textContent = 'Digite o nome do grupo.'; return; }
+    if (p.length < 4) { $('err2').textContent = 'A senha do grupo precisa ter pelo menos 4 caracteres.'; return; }
+    open(sb.rpc('create_group', { gname: n, gpass: p }), 'err2');
   };
   $('jn').onclick = () => {
-    const c = $('gc').value.trim(); if (!c) { $('err').textContent = 'Digite o código do grupo.'; return; }
-    open(sb.rpc('join_group', { gcode: c, gpass: $('gj').value || null }), 'err');
+    const n = $('gc').value.trim(), p = $('gj').value;
+    if (!n || !p) { $('err').textContent = 'Informe o nome e a senha do grupo.'; return; }
+    open(sb.rpc('join_group', { gname: n, gpass: p }), 'err');
   };
   $('out').onclick = () => sb.auth.signOut();
 }
@@ -201,32 +227,31 @@ function leave() { if (channel) sb.removeChannel(channel); channel = null; group
 
 function showList() {
   const own = group.created_by === user.id;
-  app.innerHTML = bar('<button class="ib" id="bk" aria-label="Grupos">‹</button>', group.name, 'Código do grupo: ' + esc(group.code), '<button class="ib" id="mn" aria-label="Menu">⋮</button>') + `
+  app.innerHTML = bar('<button class="ib" id="bk" aria-label="Grupos">‹</button>', group.name, 'Lista compartilhada', '<button class="ib" id="mn" aria-label="Menu">⋮</button>') + `
   <div class="menu" id="menu" hidden>
-    <button id="m1">Copiar código do grupo</button>
-    ${own ? '<button id="m5">Definir senha do grupo</button>' : ''}
+    ${own ? '<button id="m5">Alterar senha do grupo</button>' : ''}
     <button id="m2">Apagar itens do carrinho</button>
     <button id="m3">Trocar de grupo</button>
     <button id="m6" style="color:var(--er)">${own ? 'Excluir grupo' : 'Sair do grupo'}</button>
     <button id="m4">Sair da conta</button>
   </div>
+  <section class="sumblk"><div class="stats">
+    <div><small>Total estimado</small><b id="tv">R$ 0,00</b><i id="tn">0 itens</i></div>
+    <div><small>No carrinho</small><b id="cv">R$ 0,00</b><i id="cn">0 itens</i></div>
+  </div><div class="prog"><div id="pg"></div></div><p id="pt"></p></section>
   <div class="wrap" id="list"></div>
-  <button class="fab" id="fab" aria-label="Adicionar item">+</button>
-  <footer class="tot">
-    <div><span>🧮</span><p style="margin:0"><small id="tn">Total (0)</small><b id="tv">R$ 0,00</b></p></div>
-    <div><span>🛒</span><p style="margin:0"><small id="cn">Carrinho (0)</small><b id="cv">R$ 0,00</b></p></div>
-  </footer><div class="ov" id="ov" hidden></div>`;
+  <button class="fab" id="fab" aria-label="Cadastrar produto">+</button>
+  <div class="ov" id="ov" hidden></div>`;
   const menu = $('menu');
   $('bk').onclick = leave; $('m3').onclick = leave; $('m4').onclick = () => sb.auth.signOut();
   $('mn').onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
   document.onclick = () => { if (menu) menu.hidden = true; };
-  $('m1').onclick = () => { navigator.clipboard?.writeText(group.code); };
   $('m2').onclick = async () => { await sb.from('items').delete().eq('group_id', group.id).eq('done', true); loadItems(); };
   if (own) $('m5').onclick = async () => {
-    const p = prompt('Nova senha do grupo (mín. 4 caracteres).\nDeixe vazio para remover a senha:');
-    if (p === null) return;
+    const p = prompt('Nova senha do grupo (mínimo 4 caracteres):');
+    if (!p) return;
     const r = await sb.rpc('set_group_password', { gid: group.id, gpass: p });
-    alert(r.error ? r.error.message : (p ? 'Senha do grupo atualizada.' : 'Senha do grupo removida.'));
+    alert(r.error ? r.error.message : 'Senha do grupo atualizada.');
   };
   $('m6').onclick = async () => {
     const msg = own ? `Excluir o grupo "${group.name}" e todos os itens dele para todos os membros? Isso não pode ser desfeito.` : `Sair do grupo "${group.name}"?`;
@@ -243,20 +268,32 @@ function showList() {
   loadItems();
 }
 
+const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const CI = {
+  Mercado: { c: '#2e7d4f', bg: 'rgba(46,125,79,.15)', i: SV('<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 11.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 7H6"/>') },
+  Limpeza: { c: '#2f6fd6', bg: 'rgba(47,111,214,.15)', i: SV('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>') },
+  Outros: { c: '#b7791f', bg: 'rgba(217,148,31,.17)', i: SV('<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>') }
+};
 function draw() {
   const el = $('list'); if (!el) return;
-  const row = i => `<div class="it ${i.done ? 'done' : ''}" data-e="${i.id}"><div class="ic">${EMO[i.category] || '📦'}</div>
-    <div class="tx"><b>${esc(i.name)}</b><small>${num(i.qty)} ${esc(i.unit)} · ${fmt(i.price)}</small></div>
-    <input type="checkbox" data-id="${i.id}" ${i.done ? 'checked' : ''} aria-label="No carrinho"></div>`;
+  const row = i => { const k = CI[i.category] || CI.Outros; return `<div class="it ${i.done ? 'done' : ''}" data-e="${i.id}">
+    <div class="ic" style="color:${k.c};background:${k.bg}">${k.i}</div>
+    <div class="tx"><b>${esc(i.name)}</b><small>${num(i.qty)} ${esc(i.unit)} × ${fmt(i.price)}</small></div>
+    <div class="pv">${fmt(Number(i.qty) * Number(i.price))}</div>
+    <input type="checkbox" data-id="${i.id}" ${i.done ? 'checked' : ''} aria-label="No carrinho"></div>`; };
   const cats = [...new Set([...CATS, ...items.map(i => i.category)])];
   let html = '';
-  cats.forEach(c => { const l = items.filter(i => i.category === c && !i.done); if (l.length) html += `<div class="band">${esc(c)}</div>` + l.map(row).join(''); });
+  cats.forEach(c => { const l = items.filter(i => i.category === c && !i.done); if (l.length) html += `<div class="sec"><span>${esc(c)}</span><em>${l.length}</em></div>` + l.map(row).join(''); });
   const cart = items.filter(i => i.done);
-  if (cart.length) html += `<div class="band cart">Carrinho</div>` + cart.map(row).join('');
-  el.innerHTML = html || '<div class="empty">Nenhum item ainda.<br>Toque no + para adicionar.</div>';
-  const sum = l => l.reduce((s, i) => s + Number(i.qty) * Number(i.price), 0);
-  $('tn').textContent = `Total (${items.length})`; $('tv').textContent = fmt(sum(items));
-  $('cn').textContent = `Carrinho (${cart.length})`; $('cv').textContent = fmt(sum(cart));
+  if (cart.length) html += `<div class="sec cart"><span>No carrinho</span><em>${cart.length}</em></div>` + cart.map(row).join('');
+  el.innerHTML = html || '<div class="empty"><b>Sua lista está vazia</b>Toque no + para cadastrar o primeiro produto.</div>';
+  const sum = l => l.reduce((t, i) => t + Number(i.qty) * Number(i.price), 0);
+  const pl = n => n + (n === 1 ? ' item' : ' itens');
+  $('tv').textContent = fmt(sum(items)); $('tn').textContent = pl(items.length);
+  $('cv').textContent = fmt(sum(cart)); $('cn').textContent = pl(cart.length);
+  const pct = items.length ? Math.round(cart.length / items.length * 100) : 0;
+  $('pg').style.width = pct + '%';
+  $('pt').textContent = items.length ? `${cart.length} de ${items.length} no carrinho · ${pct}% concluído` : 'Nenhum produto cadastrado';
   el.querySelectorAll('.it').forEach(r => r.onclick = async e => {
     const id = r.dataset.e;
     if (e.target.matches('input')) { await sb.from('items').update({ done: e.target.checked }).eq('id', id); loadItems(); }
@@ -271,7 +308,7 @@ function sheet(it) {
   <div class="lb">Produto</div>
   <div class="inp"><input id="nm" placeholder="Ex.: Arroz 5 kg" maxlength="80" autocomplete="off" value="${it ? esc(it.name) : ''}"></div>
   <div class="lb">Categoria</div>
-  <div class="cats" id="cats">${CATS.map(c => `<button type="button" data-c="${c}" class="${c === cat ? 'on' : ''}">${EMO[c]} ${c}</button>`).join('')}</div>
+  <div class="cats" id="cats">${CATS.map(c => `<button type="button" data-c="${c}" class="${c === cat ? 'on' : ''}">${c}</button>`).join('')}</div>
   <div class="two">
     <div><div class="lb">Quantidade</div><div class="step"><button type="button" id="mi" aria-label="Diminuir">−</button><input id="qt" inputmode="decimal" value="${it ? num(it.qty) : '1'}"><button type="button" id="pl" aria-label="Aumentar">+</button></div></div>
     <div><div class="lb">Unidade</div><div class="inp"><select id="un">${UNITS.map(u => `<option ${it && it.unit === u ? 'selected' : ''}>${u}</option>`).join('')}</select></div></div>
