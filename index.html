@@ -129,6 +129,29 @@ const CATS = ['Carnes', 'Frios', 'Hortifrúti', 'Mercearia', 'Bebidas', 'Padaria
 const EMO = { Carnes: '🥩', Frios: '🧀', 'Hortifrúti': '🥬', Mercearia: '🍝', Bebidas: '🥤', Padaria: '🥖', Limpeza: '🧽', Higiene: '🧴', Outros: '📦', Mercado: '🛒' };
 const HUE = { Carnes: 5, Frios: 45, 'Hortifrúti': 125, Mercearia: 30, Bebidas: 200, Padaria: 38, Limpeza: 215, Higiene: 280, Outros: 150, Mercado: 150 };
 const UNITS = ['un', 'kg', 'g', 'L', 'pct', 'cx'];
+const ICO = [
+  [/sabao em po|lava roupa|amaciante/, '🧺'], [/detergente|lava loucas/, '🫧'], [/agua sanitaria|cloro/, '🧪'],
+  [/desinfetante|alcool|multiuso|limpa/, '🧴'], [/esponja/, '🧽'], [/vassoura|rodo/, '🧹'], [/lixo/, '🗑️'],
+  [/papel toalha|guardanapo|papel higienico/, '🧻'], [/sabonete/, '🧼'], [/creme dental|pasta de dente|escova|fio dental/, '🪥'],
+  [/shampoo|condicionador|desodorante|hidratante/, '🧴'], [/fralda/, '👶'],
+  [/molho|extrato|ketchup|maionese|mostarda|atum|sardinha|ervilha/, '🥫'],
+  [/leite|creme de leite/, '🥛'], [/iogurte|danone/, '🥣'], [/manteiga|margarina/, '🧈'], [/requeijao/, '🫙'],
+  [/queijo|mussarela|mucarela|parmesao|ricota/, '🧀'], [/presunto|mortadela|salame|peito de peru|apresuntado/, '🥪'],
+  [/bacon/, '🥓'], [/salsicha|linguica|calabresa/, '🌭'], [/hamburguer/, '🍔'], [/frango|coxa|sobrecoxa|peito/, '🍗'],
+  [/peixe|tilapia|salmao|merluza/, '🐟'], [/camarao/, '🦐'], [/ovo/, '🥚'], [/costela|porco|lombo|pernil|picanha|churrasco/, '🍖'],
+  [/carne|bife|alcatra|file|acem|patinho|moida/, '🥩'],
+  [/tomate/, '🍅'], [/cebola/, '🧅'], [/batata/, '🥔'], [/banana/, '🍌'], [/alface|couve|repolho|rucula|agriao/, '🥬'],
+  [/cenoura/, '🥕'], [/\bmaca\b/, '🍎'], [/laranja|tangerina|mexerica/, '🍊'], [/limao/, '🍋'], [/uva/, '🍇'], [/abacaxi/, '🍍'],
+  [/melancia/, '🍉'], [/morango/, '🍓'], [/manga|mamao/, '🥭'], [/alho/, '🧄'], [/pimentao|pimenta/, '🫑'], [/brocolis/, '🥦'],
+  [/milho/, '🌽'], [/pepino/, '🥒'], [/abobora/, '🎃'], [/mandioca|aipim/, '🥔'],
+  [/arroz/, '🍚'], [/feijao|lentilha|grao de bico/, '🫘'], [/macarrao|espaguete|massa|lasanha|miojo|talharim/, '🍝'],
+  [/oleo|azeite/, '🫒'], [/acucar|adocante/, '🍬'], [/cafe/, '☕'], [/\bsal\b/, '🧂'], [/farinha|farofa|fuba|trigo|amido/, '🌾'],
+  [/biscoito|bolacha|cookie/, '🍪'], [/chocolate|achocolatado|bombom/, '🍫'], [/cereal|aveia|granola/, '🥣'],
+  [/pao|bisnaga|torrada/, '🍞'], [/bolo/, '🍰'], [/croissant/, '🥐'], [/refrigerante|coca|guarana|energetico/, '🥤'],
+  [/suco/, '🧃'], [/agua/, '💧'], [/cerveja/, '🍺'], [/vinho|espumante/, '🍷'], [/\bcha\b/, '🍵'], [/sorvete/, '🍦'],
+  [/pipoca/, '🍿'], [/tempero|sazon|oregano|colorau/, '🌿']
+];
+const icon = i => { const n = i.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); const m = ICO.find(([r]) => r.test(n)); return m ? m[1] : (EMO[i.category] || '📦'); };
 let user = null, group = null, list = null, months = [], filt = null, items = [], channel = null, err = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -385,7 +408,7 @@ function showMonth() {
 function draw() {
   const el = $('list'); if (!el) return;
   const row = i => `<div class="it ${i.done ? 'done' : ''}" data-e="${i.id}">
-    <div class="top"><div class="ic" style="background:hsl(${HUE[i.category] ?? 150} 70% 50% / .16)">${EMO[i.category] || '📦'}</div><input type="checkbox" data-id="${i.id}" ${i.done ? 'checked' : ''} aria-label="No carrinho"></div>
+    <div class="top"><div class="ic" style="background:hsl(${HUE[i.category] ?? 150} 70% 50% / .16)">${icon(i)}</div><input type="checkbox" data-id="${i.id}" ${i.done ? 'checked' : ''} aria-label="No carrinho"></div>
     <div class="nm">${esc(i.name)}</div><div class="meta">${num(i.qty)} ${esc(i.unit)} × ${fmt(i.price)}</div>
     <div class="pv">${fmt(Number(i.qty) * Number(i.price))}</div></div>`;
   const cats = [...new Set([...CATS, ...items.map(i => i.category)])].filter(c => items.some(i => i.category === c));
