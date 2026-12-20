@@ -106,6 +106,15 @@ button{cursor:pointer;transition:transform .12s,background .15s}button:active{tr
 .cats{flex-wrap:wrap}.cats button{flex:0 0 auto;padding:9px 14px;border-radius:22px}
 .mp{height:5px;border-radius:5px;background:var(--wash);margin-top:9px;overflow:hidden}.mp div{height:100%;background:var(--acc);border-radius:5px}
 .chk{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.4;margin:4px 0 16px}.chk input{width:22px;height:22px;accent-color:var(--pri);flex:none;margin:0}
+
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 14px 120px}
+.mc{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;min-height:215px;box-shadow:var(--sh);cursor:pointer}
+.mt{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.mb{min-width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:19px;font-weight:700;padding:0 8px}
+.mn{font-size:18px;font-weight:700;line-height:1.2;letter-spacing:-.3px;overflow-wrap:anywhere}
+.ms{color:var(--mut);font-size:13.5px}
+.mv{font-size:24px;font-weight:700;letter-spacing:-.6px;margin-top:auto;font-variant-numeric:tabular-nums}
+.mc .mp{margin-top:2px;height:7px}.mc .gx{padding:4px 0 4px 8px}
 </style>
 </head>
 <body>
@@ -303,10 +312,14 @@ async function loadMonths() {
   months = l.data || [];
   const st = {};
   (it.data || []).forEach(i => { const o = st[i.list_id] || (st[i.list_id] = { n: 0, d: 0, t: 0 }); o.n++; if (i.done) o.d++; o.t += Number(i.qty) * Number(i.price); });
-  el.innerHTML = l.error ? `<div class="pad err">${esc(l.error.message)}</div>` : months.length ? '<div class="sec" style="padding-left:18px">Meses</div>' + months.map((m, i) => {
+  el.innerHTML = l.error ? `<div class="pad err">${esc(l.error.message)}</div>` : months.length ? '<div class="sec" style="padding-left:18px">Meses</div><div class="mg">' + months.map((m, i) => {
     const o = st[m.id] || { n: 0, d: 0, t: 0 };
-    return `<div class="gc" data-l="${i}"><div class="gi">📅</div><div class="gt"><b>${esc(m.name)}</b><small>${o.n} ${o.n === 1 ? 'item' : 'itens'}, ${fmt(o.t)}</small><div class="mp"><div style="width:${o.n ? Math.round(o.d / o.n * 100) : 0}%"></div></div></div><button class="gx" data-x="${i}">Excluir</button></div>`;
-  }).join('') : '<div class="empty"><b>Nenhum mês criado</b>Toque no + para criar a primeira lista, por exemplo "Compras Janeiro".</div>';
+    const k = MESES.findIndex(x => m.name.toLowerCase().includes(x.toLowerCase()));
+    const pct = o.n ? Math.round(o.d / o.n * 100) : 0;
+    return `<div class="mc" data-l="${i}"><div class="mt"><div class="mb" style="background:hsl(${k < 0 ? 150 : k * 30} 65% 50% / .2)">${k < 0 ? '📅' : MESES[k].slice(0, 3)}</div><button class="gx" data-x="${i}">Excluir</button></div>
+      <div class="mn">${esc(m.name)}</div><div class="ms">${o.n} ${o.n === 1 ? 'item' : 'itens'}</div>
+      <div class="mv">${fmt(o.t)}</div><div class="mp"><div style="width:${pct}%"></div></div><div class="ms">${o.d} de ${o.n} no carrinho</div></div>`;
+  }).join('') + '</div>' : '<div class="empty"><b>Nenhum mês criado</b>Toque no + para criar a primeira lista, por exemplo "Compras Janeiro".</div>';
   el.querySelectorAll('[data-l]').forEach(c => c.onclick = () => { list = months[c.dataset.l]; showMonth(); });
   el.querySelectorAll('[data-x]').forEach(b => b.onclick = async e => {
     e.stopPropagation();
