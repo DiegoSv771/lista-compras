@@ -95,6 +95,17 @@ button{cursor:pointer;transition:transform .12s,background .15s}button:active{tr
 .step button{border:0;background:none;width:44px;height:100%;font-size:22px;color:var(--pri)}
 .step input{flex:1;min-width:0;border:0;background:none;text-align:center;outline:0;font-weight:650;height:100%}
 .sub{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:12px;background:var(--wash);margin-bottom:12px;color:var(--pri);font-weight:600}.sub b{font-size:19px;font-variant-numeric:tabular-nums}
+
+.ic{font-size:21px}
+.it .pv{background:var(--wash);color:var(--pri);border-radius:10px;padding:8px;text-align:center}
+.it.done .pv{background:none;padding:8px 0}
+.fl{display:flex;gap:8px;overflow-x:auto;padding:16px 14px 2px;scrollbar-width:none}.fl::-webkit-scrollbar{display:none}
+.fl button{flex:none;padding:9px 15px;border-radius:22px;border:1.5px solid var(--bd);background:var(--card);font-size:14px;font-weight:500}
+.fl .on{background:var(--btn);border-color:var(--btn);color:#fff}
+.fl.mm{padding:0 0 14px}
+.cats{flex-wrap:wrap}.cats button{flex:0 0 auto;padding:9px 14px;border-radius:22px}
+.mp{height:5px;border-radius:5px;background:var(--wash);margin-top:9px;overflow:hidden}.mp div{height:100%;background:var(--acc);border-radius:5px}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.4;margin:4px 0 16px}.chk input{width:22px;height:22px;accent-color:var(--pri);flex:none;margin:0}
 </style>
 </head>
 <body>
@@ -105,10 +116,11 @@ const SUPABASE_URL = 'https://aykhoqlrdebuxrwlhbof.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5a2hvcWxyZGVidXhyd2xoYm9mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5Njc0MTgsImV4cCI6MjExMjU0MzQxOH0.SIgff4yr29z5a9UIf67cMjJ2nJAtlL8VOGMOO4TAb9k';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const app = document.getElementById('app');
-const CATS = ['Mercado', 'Limpeza', 'Outros'];
-const EMO = { Mercado: '🛒', Limpeza: '🧽', Outros: '📦' };
+const CATS = ['Carnes', 'Frios', 'Hortifrúti', 'Mercearia', 'Bebidas', 'Padaria', 'Limpeza', 'Higiene', 'Outros'];
+const EMO = { Carnes: '🥩', Frios: '🧀', 'Hortifrúti': '🥬', Mercearia: '🍝', Bebidas: '🥤', Padaria: '🥖', Limpeza: '🧽', Higiene: '🧴', Outros: '📦', Mercado: '🛒' };
+const HUE = { Carnes: 5, Frios: 45, 'Hortifrúti': 125, Mercearia: 30, Bebidas: 200, Padaria: 38, Limpeza: 215, Higiene: 280, Outros: 150, Mercado: 150 };
 const UNITS = ['un', 'kg', 'g', 'L', 'pct', 'cx'];
-let user = null, group = null, items = [], channel = null, err = '';
+let user = null, group = null, list = null, months = [], filt = null, items = [], channel = null, err = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => 'R$ ' + Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -236,35 +248,31 @@ async function showGroups() {
 }
 
 async function loadItems() {
-  const { data } = await sb.from('items').select('*').eq('group_id', group.id).order('created_at');
+  const { data } = await sb.from('items').select('*').eq('list_id', list.id).order('created_at');
   items = data || [];
   draw();
 }
 
-function leave() { if (channel) sb.removeChannel(channel); channel = null; group = null; showGroups(); }
+const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const TPL = { Carnes: 'Carne moída|Frango|Linguiça|Bife', Frios: 'Presunto|Queijo mussarela|Mortadela|Iogurte|Leite', 'Hortifrúti': 'Tomate|Cebola|Batata|Banana|Alface', Mercearia: 'Arroz|Feijão|Macarrão|Óleo|Açúcar|Café|Sal|Farinha|Molho de tomate', Bebidas: 'Refrigerante|Suco', Padaria: 'Pão|Biscoito', Limpeza: 'Detergente|Sabão em pó|Água sanitária|Desinfetante|Esponja', Higiene: 'Papel higiênico|Sabonete|Creme dental|Shampoo' };
+function leaveGroup() { if (channel) sb.removeChannel(channel); channel = null; group = null; list = null; showGroups(); }
+function leaveMonth() { if (channel) sb.removeChannel(channel); channel = null; list = null; showList(); }
 
 function showList() {
+  list = null;
   const own = group.created_by === user.id;
-  app.innerHTML = bar('<button class="ib" id="bk" aria-label="Grupos">‹</button>', group.name, 'Lista compartilhada', '<button class="ib" id="mn" aria-label="Menu">⋮</button>') + `
+  app.innerHTML = bar('<button class="ib" id="bk" aria-label="Grupos">‹</button>', group.name, 'Compras por mês', '<button class="ib" id="mn" aria-label="Menu">⋮</button>') + `
   <div class="menu" id="menu" hidden>
     ${own ? '<button id="m5">Alterar senha do grupo</button>' : ''}
-    <button id="m2">Apagar itens do carrinho</button>
-    <button id="m3">Trocar de grupo</button>
     <button id="m6" style="color:var(--er)">${own ? 'Excluir grupo' : 'Sair do grupo'}</button>
     <button id="m4">Sair da conta</button>
   </div>
-  <section class="sumblk"><div class="stats">
-    <div><small>Total estimado</small><b id="tv">R$ 0,00</b><i id="tn">0 itens</i></div>
-    <div><small>No carrinho</small><b id="cv">R$ 0,00</b><i id="cn">0 itens</i></div>
-  </div><div class="prog"><div id="pg"></div></div><p id="pt"></p></section>
-  <div class="wrap" id="list"></div>
-  <button class="fab" id="fab" aria-label="Cadastrar produto">+</button>
-  <div class="ov" id="ov" hidden></div>`;
+  <div class="wrap" id="months"></div>
+  <button class="fab" id="fab" aria-label="Novo mês">+</button><div class="ov" id="ov" hidden></div>`;
   const menu = $('menu');
-  $('bk').onclick = leave; $('m3').onclick = leave; $('m4').onclick = () => sb.auth.signOut();
+  $('bk').onclick = leaveGroup; $('m4').onclick = () => sb.auth.signOut();
   $('mn').onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
   document.onclick = () => { if (menu) menu.hidden = true; };
-  $('m2').onclick = async () => { await sb.from('items').delete().eq('group_id', group.id).eq('done', true); loadItems(); };
   if (own) $('m5').onclick = async () => {
     const p = prompt('Nova senha do grupo (mínimo 6 caracteres):');
     if (!p) return;
@@ -272,45 +280,117 @@ function showList() {
     alert(r.error ? r.error.message : 'Senha do grupo atualizada.');
   };
   $('m6').onclick = async () => {
-    const msg = own ? `Excluir o grupo "${group.name}" e todos os itens dele para todos os membros? Isso não pode ser desfeito.` : `Sair do grupo "${group.name}"?`;
+    const msg = own ? `Excluir o grupo "${group.name}" e todos os meses e itens dele para todos os membros? Isso não pode ser desfeito.` : `Sair do grupo "${group.name}"?`;
     if (!confirm(msg)) return;
     const r = await sb.rpc(own ? 'delete_group' : 'leave_group', { gid: group.id });
     if (r.error) { alert(r.error.message); return; }
-    leave();
+    leaveGroup();
+  };
+  $('fab').onclick = monthSheet;
+  if (channel) sb.removeChannel(channel);
+  channel = sb.channel('g-' + group.id)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'lists', filter: 'group_id=eq.' + group.id }, loadMonths)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: 'group_id=eq.' + group.id }, loadMonths)
+    .subscribe();
+  loadMonths();
+}
+
+async function loadMonths() {
+  const [l, it] = await Promise.all([
+    sb.from('lists').select('*').eq('group_id', group.id).order('created_at', { ascending: false }),
+    sb.from('items').select('list_id,done,qty,price').eq('group_id', group.id)]);
+  const el = $('months'); if (!el) return;
+  months = l.data || [];
+  const st = {};
+  (it.data || []).forEach(i => { const o = st[i.list_id] || (st[i.list_id] = { n: 0, d: 0, t: 0 }); o.n++; if (i.done) o.d++; o.t += Number(i.qty) * Number(i.price); });
+  el.innerHTML = l.error ? `<div class="pad err">${esc(l.error.message)}</div>` : months.length ? '<div class="sec" style="padding-left:18px">Meses</div>' + months.map((m, i) => {
+    const o = st[m.id] || { n: 0, d: 0, t: 0 };
+    return `<div class="gc" data-l="${i}"><div class="gi">📅</div><div class="gt"><b>${esc(m.name)}</b><small>${o.n} ${o.n === 1 ? 'item' : 'itens'}, ${fmt(o.t)}</small><div class="mp"><div style="width:${o.n ? Math.round(o.d / o.n * 100) : 0}%"></div></div></div><button class="gx" data-x="${i}">Excluir</button></div>`;
+  }).join('') : '<div class="empty"><b>Nenhum mês criado</b>Toque no + para criar a primeira lista, por exemplo "Compras Janeiro".</div>';
+  el.querySelectorAll('[data-l]').forEach(c => c.onclick = () => { list = months[c.dataset.l]; showMonth(); });
+  el.querySelectorAll('[data-x]').forEach(b => b.onclick = async e => {
+    e.stopPropagation();
+    const m = months[b.dataset.x];
+    if (!confirm(`Excluir "${m.name}" e todos os itens dele?`)) return;
+    const r = await sb.from('lists').delete().eq('id', m.id);
+    if (r.error) alert(r.error.message); else loadMonths();
+  });
+}
+
+function monthSheet() {
+  const ov = $('ov'); ov.hidden = false;
+  const now = MESES[new Date().getMonth()];
+  ov.innerHTML = `<div class="sheet"><div class="sh"><h3>Novo mês</h3><button class="x" id="cx" aria-label="Fechar">×</button></div>
+  <div class="lb">Escolha o mês</div><div class="fl mm" id="mm">${MESES.map(m => `<button type="button" class="${m === now ? 'on' : ''}">${m}</button>`).join('')}</div>
+  <div class="lb">Nome da lista</div><div class="inp"><input id="ln" maxlength="40" autocomplete="off" value="Compras ${now}"></div>
+  <label class="chk"><input type="checkbox" id="tp" checked><span>Começar com itens sugeridos: carnes, frios, feijão, macarrão, limpeza e mais. Você remove o que não precisar.</span></label>
+  <div class="err" id="serr"></div><button class="btn big" id="sv">Criar mês</button></div>`;
+  ov.onclick = e => { if (e.target === ov) ov.hidden = true; };
+  $('cx').onclick = () => ov.hidden = true;
+  $('mm').querySelectorAll('button').forEach(b => b.onclick = () => { $('mm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('ln').value = 'Compras ' + b.textContent; });
+  $('sv').onclick = async () => {
+    const name = $('ln').value.trim(); if (!name) { $('serr').textContent = 'Digite o nome da lista.'; return; }
+    $('sv').disabled = true;
+    const r = await sb.from('lists').insert({ group_id: group.id, name }).select().single();
+    if (r.error) { $('serr').textContent = r.error.message; $('sv').disabled = false; return; }
+    if ($('tp').checked) {
+      const rows = Object.entries(TPL).flatMap(([category, v]) => v.split('|').map(n => ({ group_id: group.id, list_id: r.data.id, name: n, category })));
+      await sb.from('items').insert(rows);
+    }
+    ov.hidden = true; list = r.data; showMonth();
+  };
+}
+
+function showMonth() {
+  filt = null;
+  app.innerHTML = bar('<button class="ib" id="bk" aria-label="Meses">‹</button>', list.name, esc(group.name), '<button class="ib" id="mn" aria-label="Menu">⋮</button>') + `
+  <div class="menu" id="menu" hidden><button id="m2">Apagar itens do carrinho</button><button id="m7" style="color:var(--er)">Excluir este mês</button></div>
+  <section class="sumblk"><div class="stats">
+    <div><small>Total estimado</small><b id="tv">R$ 0,00</b><i id="tn">0 itens</i></div>
+    <div><small>No carrinho</small><b id="cv">R$ 0,00</b><i id="cn">0 itens</i></div>
+  </div><div class="prog"><div id="pg"></div></div><p id="pt"></p></section>
+  <div class="fl" id="fl"></div><div class="wrap" id="list"></div>
+  <button class="fab" id="fab" aria-label="Cadastrar produto">+</button><div class="ov" id="ov" hidden></div>`;
+  const menu = $('menu');
+  $('bk').onclick = leaveMonth;
+  $('mn').onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+  document.onclick = () => { if (menu) menu.hidden = true; };
+  $('m2').onclick = async () => { await sb.from('items').delete().eq('list_id', list.id).eq('done', true); loadItems(); };
+  $('m7').onclick = async () => {
+    if (!confirm(`Excluir "${list.name}" e todos os itens dele?`)) return;
+    const r = await sb.from('lists').delete().eq('id', list.id);
+    if (r.error) alert(r.error.message); else leaveMonth();
   };
   $('fab').onclick = () => sheet(null);
   if (channel) sb.removeChannel(channel);
-  channel = sb.channel('items-' + group.id)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: 'group_id=eq.' + group.id }, loadItems)
+  channel = sb.channel('m-' + list.id)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: 'list_id=eq.' + list.id }, loadItems)
     .subscribe();
   loadItems();
 }
 
-const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const CI = {
-  Mercado: { c: '#2e7d4f', bg: 'rgba(46,125,79,.15)', i: SV('<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 11.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 7H6"/>') },
-  Limpeza: { c: '#2f6fd6', bg: 'rgba(47,111,214,.15)', i: SV('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>') },
-  Outros: { c: '#b7791f', bg: 'rgba(217,148,31,.17)', i: SV('<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>') }
-};
 function draw() {
   const el = $('list'); if (!el) return;
-  const row = i => { const k = CI[i.category] || CI.Outros; return `<div class="it ${i.done ? 'done' : ''}" data-e="${i.id}">
-    <div class="top"><div class="ic" style="color:${k.c};background:${k.bg}">${k.i}</div><input type="checkbox" data-id="${i.id}" ${i.done ? 'checked' : ''} aria-label="No carrinho"></div>
+  const row = i => `<div class="it ${i.done ? 'done' : ''}" data-e="${i.id}">
+    <div class="top"><div class="ic" style="background:hsl(${HUE[i.category] ?? 150} 70% 50% / .16)">${EMO[i.category] || '📦'}</div><input type="checkbox" data-id="${i.id}" ${i.done ? 'checked' : ''} aria-label="No carrinho"></div>
     <div class="nm">${esc(i.name)}</div><div class="meta">${num(i.qty)} ${esc(i.unit)} × ${fmt(i.price)}</div>
-    <div class="pv">${fmt(Number(i.qty) * Number(i.price))}</div></div>`; };
-  const cats = [...new Set([...CATS, ...items.map(i => i.category)])];
+    <div class="pv">${fmt(Number(i.qty) * Number(i.price))}</div></div>`;
+  const cats = [...new Set([...CATS, ...items.map(i => i.category)])].filter(c => items.some(i => i.category === c));
+  if (filt && !cats.includes(filt)) filt = null;
+  $('fl').innerHTML = items.length ? ['Todos', ...cats].map(c => `<button class="${(c === 'Todos' ? !filt : c === filt) ? 'on' : ''}" data-c="${esc(c)}">${EMO[c] || ''} ${esc(c)}</button>`).join('') : '';
+  $('fl').querySelectorAll('button').forEach(b => b.onclick = () => { filt = b.dataset.c === 'Todos' ? null : b.dataset.c; draw(); });
   let html = '';
-  cats.forEach(c => { const l = items.filter(i => i.category === c && !i.done); if (l.length) html += `<div class="sec"><span>${esc(c)}</span><em>${l.length}</em></div>` + '<div class="grid">' + l.map(row).join('') + '</div>'; });
-  const cart = items.filter(i => i.done);
-  if (cart.length) html += `<div class="sec cart"><span>No carrinho</span><em>${cart.length}</em></div>` + '<div class="grid">' + cart.map(row).join('') + '</div>';
+  cats.filter(c => !filt || c === filt).forEach(c => { const l = items.filter(i => i.category === c && !i.done); if (l.length) html += `<div class="sec"><span>${esc(c)}</span><em>${l.length}</em></div><div class="grid">${l.map(row).join('')}</div>`; });
+  const cart = items.filter(i => i.done && (!filt || i.category === filt));
+  if (cart.length) html += `<div class="sec cart"><span>No carrinho</span><em>${cart.length}</em></div><div class="grid">${cart.map(row).join('')}</div>`;
   el.innerHTML = html || '<div class="empty"><b>Sua lista está vazia</b>Toque no + para cadastrar o primeiro produto.</div>';
   const sum = l => l.reduce((t, i) => t + Number(i.qty) * Number(i.price), 0);
-  const pl = n => n + (n === 1 ? ' item' : ' itens');
+  const done = items.filter(i => i.done), pl = n => n + (n === 1 ? ' item' : ' itens');
   $('tv').textContent = fmt(sum(items)); $('tn').textContent = pl(items.length);
-  $('cv').textContent = fmt(sum(cart)); $('cn').textContent = pl(cart.length);
-  const pct = items.length ? Math.round(cart.length / items.length * 100) : 0;
+  $('cv').textContent = fmt(sum(done)); $('cn').textContent = pl(done.length);
+  const pct = items.length ? Math.round(done.length / items.length * 100) : 0;
   $('pg').style.width = pct + '%';
-  $('pt').textContent = items.length ? `${cart.length} de ${items.length} no carrinho (${pct}%)` : 'Nenhum produto cadastrado';
+  $('pt').textContent = items.length ? `${done.length} de ${items.length} no carrinho (${pct}%)` : 'Nenhum produto cadastrado';
   el.querySelectorAll('.it').forEach(r => r.onclick = async e => {
     const id = r.dataset.e;
     if (e.target.matches('input')) { await sb.from('items').update({ done: e.target.checked }).eq('id', id); loadItems(); }
@@ -320,7 +400,7 @@ function draw() {
 
 function sheet(it) {
   const ov = $('ov'); ov.hidden = false;
-  let cat = it ? it.category : 'Mercado';
+  let cat = it ? it.category : 'Mercearia';
   ov.innerHTML = `<div class="sheet"><div class="sh"><h3>${it ? 'Editar produto' : 'Cadastrar produto'}</h3><button class="x" id="cx" aria-label="Fechar">×</button></div>
   <div class="lb">Produto</div>
   <div class="inp"><input id="nm" placeholder="Ex.: Arroz 5 kg" maxlength="80" autocomplete="off" value="${it ? esc(it.name) : ''}"></div>
@@ -348,7 +428,7 @@ function sheet(it) {
     const name = $('nm').value.trim(); if (!name) { $('serr').textContent = 'Digite o nome do produto.'; return; }
     const d = { name, category: cat, qty: parse($('qt').value) || 1, unit: $('un').value, price: parse($('pr').value) };
     $('sv').disabled = true;
-    const r = it ? await sb.from('items').update(d).eq('id', it.id) : await sb.from('items').insert({ ...d, group_id: group.id });
+    const r = it ? await sb.from('items').update(d).eq('id', it.id) : await sb.from('items').insert({ ...d, group_id: group.id, list_id: list.id });
     $('sv').disabled = false;
     if (r.error) { $('serr').textContent = r.error.message; return; }
     ov.hidden = true; loadItems();
