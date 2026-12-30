@@ -601,27 +601,27 @@ button:disabled{opacity:.55;cursor:not-allowed}
 /* Floating golden + button */
 .fab{
   position:fixed;
-  right:max(18px, calc(50% - 246px));
-  bottom:calc(88px + env(safe-area-inset-bottom));
-  width:58px;
-  height:58px;
+  right:max(14px, calc(50% - 246px));
+  bottom:calc(86px + env(safe-area-inset-bottom));
+  width:54px;
+  height:54px;
   border-radius:50%;
   border:0;
   background:radial-gradient(circle at 35% 30%, #ffe072 0%, var(--acc) 70%);
   color:var(--acc-dark);
   display:grid;
   place-items:center;
-  box-shadow:0 10px 24px rgba(0,18,8,.42);
+  box-shadow:0 8px 20px rgba(0,18,8,.42);
   z-index:18;
 }
 @media(min-width:768px){
-  .fab{right:max(28px, calc(50% - 416px));bottom:96px;width:62px;height:62px}
+  .fab{right:max(28px, calc(50% - 416px));bottom:96px;width:58px;height:58px}
 }
 @media(min-width:1100px){
   .fab{right:max(36px, calc(50% - 524px))}
 }
 .fab:hover{transform:scale(1.06)}
-.fab svg{width:28px;height:28px}
+.fab svg{width:26px;height:26px}
 
 /* Floating dark bottom pill navigation bar */
 .bnav{
@@ -1071,9 +1071,100 @@ button:disabled{opacity:.55;cursor:not-allowed}
   text-align:center;
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Soft top safe-area scrim so scrolled content never clashes with iOS status bar */
+.safe-top-scrim{
+  position:fixed;
+  top:0;left:0;right:0;
+  height:calc(env(safe-area-inset-top) + 12px);
+  background:linear-gradient(180deg, rgba(4,40,24,.94) 0%, rgba(4,40,24,.6) 65%, rgba(4,40,24,0) 100%);
+  pointer-events:none;
+  z-index:15;
+}
+
+/* Inline quick-add bar on Compras */
+.quick-add{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:16px;
+  background:rgba(255,255,255,.11);
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:18px;
+  padding:6px 6px 6px 14px;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+.quick-add:focus-within{
+  background:rgba(255,255,255,.16);
+  border-color:rgba(248,203,70,.65);
+}
+.quick-add input{
+  flex:1;min-width:0;border:0;background:none;outline:0;
+  color:#fff;font-size:14.5px;font-weight:500;height:38px;
+}
+.quick-add input::placeholder{color:#b9d8c6}
+.quick-add button{
+  height:38px;min-width:38px;padding:0 14px;border:0;border-radius:13px;
+  background:var(--acc);color:var(--acc-dark);font-family:var(--font-display);
+  font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  white-space:nowrap;
+}
+.quick-add button:hover{background:#f2bf2c}
+
+/* Clean start-mode choice cards inside Novo mês */
+.start-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.start-opt{
+  width:100%;
+  border:1.5px solid #c9e0d3;
+  background:#fff;
+  color:var(--tx-dark);
+  border-radius:16px;
+  padding:12px 14px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-align:left;
+}
+.start-opt.on{
+  border-color:var(--pri);
+  background:#dff4e8;
+  box-shadow:0 0 0 2px rgba(10,181,90,.16);
+}
+.start-opt .so-dot{
+  width:20px;height:20px;border-radius:50%;border:2px solid #96baa6;flex:none;
+  display:grid;place-items:center;
+}
+.start-opt.on .so-dot{border-color:var(--pri);background:var(--pri)}
+.start-opt.on .so-dot::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.start-opt .so-txt{flex:1;min-width:0}
+.start-opt .so-txt b{display:block;font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--tx-dark)}
+.start-opt .so-txt small{display:block;font-size:12.5px;color:var(--tx-sub);margin-top:1px;line-height:1.3}
+
+/* Compact category-tabbed suggestions picker */
+.sug-tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 12px;scrollbar-width:none}
+.sug-tabs::-webkit-scrollbar{display:none}
+.sug-tabs button{
+  flex:none;padding:8px 13px;border-radius:12px;border:1.5px solid #c9e0d3;
+  background:#fff;color:var(--tx-dark);font-size:13px;font-weight:600;min-height:38px;
+}
+.sug-tabs .on{background:var(--pri-btn);border-color:var(--pri-btn);color:#fff}
+.sug-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12.5px;color:var(--tx-sub)}
+.sug-meta button{border:0;background:none;color:var(--pri-deep);font-weight:700;padding:4px 0;font-size:12.5px}
+.sug-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;min-height:84px;align-content:flex-start}
+.sug-chip{
+  border:1.5px solid #c9e0d3;background:#fff;color:var(--tx-dark);
+  border-radius:13px;padding:9px 13px;font-size:13.5px;font-weight:600;
+  display:inline-flex;align-items:center;gap:6px;min-height:40px;
+}
+.sug-chip.on{border-color:var(--pri);background:var(--pri-btn);color:#fff}
+.sug-chip.exists{opacity:.5;border-style:dashed;cursor:default}
+.empty-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.empty-actions .btn{margin-top:0;width:auto;min-width:150px;padding:12px 18px}
 </style>
 </head>
 <body>
+<div class="safe-top-scrim" aria-hidden="true"></div>
 <div class="bg-leaf-layer" aria-hidden="true">
   <svg class="l1" viewBox="0 0 120 120" fill="currentColor"><path d="M98 12C62 10 28 32 18 70c-4 14-2 28 4 38 14-12 28-28 44-42-8 18-16 32-28 42 28 4 58-14 66-52 3-14 2-32-6-44z"/></svg>
   <svg class="l2" viewBox="0 0 120 120" fill="currentColor"><path d="M98 12C62 10 28 32 18 70c-4 14-2 28 4 38 14-12 28-28 44-42-8 18-16 32-28 42 28 4 58-14 66-52 3-14 2-32-6-44z"/></svg>
@@ -1190,6 +1281,19 @@ function toEmail(v) {
   v = v.trim().toLowerCase();
   if (v.includes('@')) return v;
   return /^[a-z0-9._-]{3,30}$/.test(v) ? v + DOM : null;
+}
+
+function guessCategory(name) {
+  const n = norm(name);
+  if (/frango|bife|carne|alcatra|file|acem|patinho|moida|costela|picanha|churrasco|porco|lombo|pernil|linguica|calabresa|bacon|salsicha|hamburguer|peixe|tilapia|salmao|camarao/.test(n)) return 'Carnes';
+  if (/presunto|queijo|mussarela|mucarela|parmesao|ricota|mortadela|salame|requeijao|manteiga|margarina|iogurte|leite|creme de leite|ovo/.test(n)) return 'Frios';
+  if (/tomate|cebola|batata|banana|alface|couve|repolho|cenoura|maca|laranja|limao|uva|abacaxi|melancia|morango|manga|mamao|alho|pimentao|brocolis|milho|pepino|abobora|mandioca/.test(n)) return 'Hortifrúti';
+  if (/refrigerante|coca|guarana|suco|agua|cerveja|vinho|energetico|cha/.test(n)) return 'Bebidas';
+  if (/pao|bisnaga|torrada|bolo|croissant|biscoito|bolacha|cookie/.test(n)) return 'Padaria';
+  if (/detergente|sabao|amaciante|agua sanitaria|cloro|desinfetante|alcool|multiuso|esponja|vassoura|rodo|lixo|papel toalha/.test(n)) return 'Limpeza';
+  if (/papel higienico|sabonete|creme dental|pasta de dente|escova|fio dental|shampoo|condicionador|desodorante|hidratante|fralda/.test(n)) return 'Higiene';
+  if (/arroz|feijao|macarrao|espaguete|oleo|azeite|acucar|cafe|sal|farinha|molho|extrato|ketchup|maionese|mostarda|chocolate|aveia|granola|tempero/.test(n)) return 'Mercearia';
+  return filt || 'Outros';
 }
 
 function getItemPhoto(item) {
@@ -1653,22 +1757,46 @@ async function loadMonths() {
 
 function monthSheet() {
   const now = MESES[new Date().getMonth()];
+  const prev = months[0] || null;
+  let startMode = 'empty'; // 'empty' | 'copy' | 'pick'
   const { ov, close } = openOverlay(`
-    <div class="sh"><h3>Novo mês</h3><button class="x" id="cx" aria-label="Fechar">×</button></div>
-    <span class="lb">Escolha o mês</span>
+    <div class="sh"><h3>Nova lista</h3><button class="x" id="cx" aria-label="Fechar">×</button></div>
+    <span class="lb">Mês</span>
     <div class="fl-mm" id="mm">${MESES.map(m => `<button type="button" class="${m === now ? 'on' : ''}">${m}</button>`).join('')}</div>
     <label class="lb" for="ln">Nome da lista</label>
     <div class="inp"><input id="ln" maxlength="40" autocomplete="off" value="Compras ${now}"></div>
-    <label class="chk"><input type="checkbox" id="tp" checked><span>Começar com itens sugeridos: carnes, frios, hortifrúti, mercearia, limpeza e mais.</span></label>
+    <span class="lb">Como quer começar?</span>
+    <div class="start-opts" id="sopts">
+      <button type="button" class="start-opt on" data-mode="empty">
+        <span class="so-dot"></span>
+        <span class="so-txt"><b>Começar vazia</b><small>Adicione só o que você precisa, sem bagunça.</small></span>
+      </button>
+      ${prev ? `<button type="button" class="start-opt" data-mode="copy">
+        <span class="so-dot"></span>
+        <span class="so-txt"><b>Repetir última lista</b><small>Copiar itens de "${esc(prev.name)}" desmarcados.</small></span>
+      </button>` : ''}
+      <button type="button" class="start-opt" data-mode="pick">
+        <span class="so-dot"></span>
+        <span class="so-txt"><b>Escolher itens básicos</b><small>Toque apenas nos itens que quer incluir.</small></span>
+      </button>
+    </div>
     <div class="err" id="serr"></div>
-    <button class="btn" id="sv">Criar mês</button>
+    <button class="btn" id="sv">Criar lista</button>
   `);
+
+  const syncMode = () => {
+    ov.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === startMode));
+    ov.querySelector('#sv').textContent = startMode === 'pick' ? 'Criar e escolher itens' : 'Criar lista';
+  };
   ov.querySelector('#cx').onclick = close;
   ov.querySelectorAll('#mm button').forEach(b => {
     b.onclick = () => {
       ov.querySelectorAll('#mm button').forEach(x => x.classList.toggle('on', x === b));
       ov.querySelector('#ln').value = 'Compras ' + b.textContent;
     };
+  });
+  ov.querySelectorAll('[data-mode]').forEach(b => {
+    b.onclick = () => { startMode = b.dataset.mode; syncMode(); };
   });
   ov.querySelector('#sv').onclick = async () => {
     const name = ov.querySelector('#ln').value.trim();
@@ -1677,20 +1805,105 @@ function monthSheet() {
     btn.disabled = true;
     const r = await sb.from('lists').insert({ group_id: group.id, name }).select().single();
     if (r.error) { ov.querySelector('#serr').textContent = r.error.message; btn.disabled = false; return; }
-    if (ov.querySelector('#tp').checked) {
-      const rows = Object.entries(TPL).flatMap(([category, v]) => v.split('|').map(n => ({
-        group_id: group.id, list_id: r.data.id, name: n, category
-      })));
-      await sb.from('items').insert(rows);
+
+    let copiedCount = 0;
+    if (startMode === 'copy' && prev) {
+      const { data: oldItems } = await sb.from('items').select('name,category,qty,unit,price').eq('list_id', prev.id);
+      if (oldItems && oldItems.length) {
+        const rows = oldItems.map(i => ({ ...i, group_id: group.id, list_id: r.data.id, done: false }));
+        await sb.from('items').insert(rows);
+        copiedCount = rows.length;
+      }
     }
+
     close();
     list = r.data;
+    months = [r.data, ...months];
     filt = null;
     tab = 'compras';
     subscribeMonth(list.id);
-    renderActiveListTab();
-    toast('Lista criada!');
+    await renderActiveListTab();
+    if (startMode === 'pick') suggestionsSheet();
+    else toast(copiedCount ? `Lista criada com ${plural(copiedCount)}!` : 'Lista criada!');
   };
+}
+
+function suggestionsSheet() {
+  if (!list) return;
+  const tplCats = Object.keys(TPL);
+  let activeCat = tplCats[0];
+  const selected = new Map(); // key: `${cat}||${name}` -> { category, name }
+  const existingSet = new Set(items.map(i => norm(i.name)));
+
+  const { ov, close } = openOverlay(`
+    <div class="sh"><h3>Itens básicos</h3><button class="x" id="sx" aria-label="Fechar">×</button></div>
+    <div class="sug-tabs" id="stabs"></div>
+    <div class="sug-meta">
+      <span id="scnt">Nenhum selecionado</span>
+      <button type="button" id="sall">Selecionar categoria</button>
+    </div>
+    <div class="sug-chips" id="schips"></div>
+    <button class="btn" id="sadd">Adicionar selecionados</button>
+  `);
+
+  const draw = () => {
+    ov.querySelector('#stabs').innerHTML = tplCats.map(c =>
+      `<button type="button" data-sc="${esc(c)}" class="${c === activeCat ? 'on' : ''}">${esc(c)}</button>`
+    ).join('');
+    const listNames = TPL[activeCat].split('|');
+    ov.querySelector('#schips').innerHTML = listNames.map(n => {
+      const key = activeCat + '||' + n;
+      const already = existingSet.has(norm(n));
+      const isOn = selected.has(key);
+      return `<button type="button" class="sug-chip ${isOn ? 'on' : ''} ${already ? 'exists' : ''}" data-key="${esc(key)}" data-cat="${esc(activeCat)}" data-nm="${esc(n)}" ${already ? 'disabled' : ''}>${isOn ? '✓ ' : '+ '}${esc(n)}</button>`;
+    }).join('');
+    const count = selected.size;
+    ov.querySelector('#scnt').textContent = count ? `${plural(count)} selecionado${count === 1 ? '' : 's'}` : 'Toque nos itens que quer adicionar';
+    ov.querySelector('#sadd').textContent = count ? `Adicionar ${plural(count)}` : 'Fechar';
+    const availableInCat = listNames.filter(n => !existingSet.has(norm(n)));
+    const allInCatSelected = availableInCat.length > 0 && availableInCat.every(n => selected.has(activeCat + '||' + n));
+    ov.querySelector('#sall').textContent = allInCatSelected ? 'Limpar categoria' : 'Selecionar categoria';
+
+    ov.querySelectorAll('[data-sc]').forEach(b => {
+      b.onclick = () => { activeCat = b.dataset.sc; draw(); };
+    });
+    ov.querySelectorAll('[data-key]').forEach(b => {
+      if (b.disabled) return;
+      b.onclick = () => {
+        const k = b.dataset.key;
+        if (selected.has(k)) selected.delete(k);
+        else selected.set(k, { category: b.dataset.cat, name: b.dataset.nm });
+        draw();
+      };
+    });
+  };
+
+  ov.querySelector('#sx').onclick = close;
+  ov.querySelector('#sall').onclick = () => {
+    const listNames = TPL[activeCat].split('|').filter(n => !existingSet.has(norm(n)));
+    const allSelected = listNames.length > 0 && listNames.every(n => selected.has(activeCat + '||' + n));
+    listNames.forEach(n => {
+      const k = activeCat + '||' + n;
+      if (allSelected) selected.delete(k);
+      else selected.set(k, { category: activeCat, name: n });
+    });
+    draw();
+  };
+  ov.querySelector('#sadd').onclick = async () => {
+    if (!selected.size) { close(); return; }
+    const btn = ov.querySelector('#sadd');
+    btn.disabled = true;
+    const rows = [...selected.values()].map(x => ({
+      group_id: group.id, list_id: list.id, name: x.name, category: x.category
+    }));
+    const r = await sb.from('items').insert(rows);
+    btn.disabled = false;
+    if (r.error) { toast(r.error.message); return; }
+    close();
+    loadItems();
+    toast(`${plural(rows.length)} adicionado${rows.length === 1 ? '' : 's'}!`);
+  };
+  draw();
 }
 
 /* ==================== ACTIVE LIST (COMPRAS & RESUMO) ==================== */
@@ -1735,6 +1948,12 @@ async function renderActiveListTab() {
     </button>
 
     <div class="cat-strip" id="cat-strip"></div>
+
+    <form class="quick-add" id="qa-form" autocomplete="off">
+      <input id="qa-in" placeholder="Adicionar item rápido (ex.: Leite)" maxlength="80" aria-label="Adicionar item rápido">
+      <button type="submit" id="qa-btn">+ Add</button>
+    </form>
+
     <div id="list-area"></div>
   </main>
   <button class="fab" id="fab" aria-label="Cadastrar produto">${UI.plus}</button>
@@ -1750,7 +1969,30 @@ async function renderActiveListTab() {
     if (filt) { filt = null; drawCompras(); }
     const firstPending = document.querySelector('#list-area .p-card');
     if (firstPending) firstPending.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    else productSheet(null);
+    else $('qa-in')?.focus();
+  };
+  $('qa-form').onsubmit = async e => {
+    e.preventDefault();
+    const inp = $('qa-in');
+    const name = inp.value.trim();
+    if (!name) { inp.focus(); return; }
+    const btn = $('qa-btn');
+    btn.disabled = true;
+    const category = guessCategory(name);
+    const r = await sb.from('items').insert({
+      group_id: group.id,
+      list_id: list.id,
+      name,
+      category,
+      qty: 1,
+      unit: 'un',
+      price: 0
+    });
+    btn.disabled = false;
+    if (r.error) { toast(r.error.message); return; }
+    inp.value = '';
+    loadItems();
+    toast(`${name} adicionado em ${category}`);
   };
   bindNav();
   await loadItems();
@@ -1875,10 +2117,14 @@ function drawCompras() {
   if (!html) {
     el.innerHTML = `<div class="empty">
       <b>${filt ? `Nada em ${esc(filt)}` : 'Sua lista está vazia'}</b>
-      ${filt ? 'Toque em outro filtro ou adicione um novo produto.' : 'Toque no botão + amarelo para cadastrar o primeiro produto.'}
-      <div><button class="btn acc" id="empty-add">${filt ? 'Mostrar todos' : 'Adicionar produto'}</button></div>
+      ${filt ? 'Toque em outro filtro ou adicione um item acima.' : 'Use a barra acima para adicionar rápido, ou escolha itens básicos.'}
+      <div class="empty-actions">
+        <button class="btn acc" id="empty-add">${filt ? 'Mostrar todos' : 'Escolher básicos'}</button>
+        ${!filt ? '<button class="btn ghost-dark" id="empty-full">Cadastro completo</button>' : ''}
+      </div>
     </div>`;
-    $('empty-add').onclick = () => { if (filt) { filt = null; drawCompras(); } else productSheet(null); };
+    $('empty-add').onclick = () => { if (filt) { filt = null; drawCompras(); } else suggestionsSheet(); };
+    if (!filt) $('empty-full').onclick = () => productSheet(null);
     return;
   }
 
